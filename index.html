@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI STUDY PLANNER - Personal Study Assistant</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Marked JS for Markdown formatting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    /* ===================================================================
+       AI STUDY PLANNER - Embedded Complete Stylesheet
+       =================================================================== */
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-accent: #ede9fe;
+      
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --text-inverted: #ffffff;
+
+      --primary-50: #eef2ff;
+      --primary-100: #e0e7ff;
+      --primary-500: #6366f1;
+      --primary-600: #4f46e5;
+      --primary-700: #4338ca;
+
+      --accent-purple: #8b5cf6;
+      --accent-blue: #0284c7;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-emerald: #059669;
+
+      --border-light: #e2e8f0;
+      --border-subtle: #cbd5e1;
+
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.25);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s ease;
+    }
+
+    body.dark-theme {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1f2937;
+      --bg-accent: #312e81;
+
+      --text-primary: #f9fafb;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+
+      --border-light: #1f2937;
+      --border-subtle: #374151;
+
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5);
+      --shadow-lg: 0 10px 25px -5px rgb(0 0 0 / 0.7);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    input, textarea {
+      font-family: inherit;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 320px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform var(--transition-normal);
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary-600), var(--accent-purple));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .brand-text h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-tagline {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+      font-weight: 500;
+    }
+
+    /* Student Profile Card */
+    .student-card {
+      margin: 16px 16px 8px 16px;
+      padding: 12px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .student-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary-100);
+      color: var(--primary-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    body.dark-theme .student-avatar {
+      background: var(--bg-accent);
+      color: #a5b4fc;
+    }
+
+    .student-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .student-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      display: block;
+    }
+
+    .student-info h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-section {
+      padding: 12px 16px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      text-align: left;
+      transition: all var(--transition-fast);
+      color: var(--text-primary);
+      border: 1px solid transparent;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-tertiary);
+      border-color: var(--border-light);
+      transform: translateX(3px);
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .nav-icon.purple { background-color: #ede9fe; color: #7c3aed; }
+    .nav-icon.blue   { background-color: #e0f2fe; color: #0284c7; }
+    .nav-icon.amber  { background-color: #fef3c7; color: #d97706; }
+    .nav-icon.rose   { background-color: #ffe4e6; color: #e11d48; }
+    .nav-icon.green  { background-color: #d1fae5; color: #059669; }
+
+    body.dark-theme .nav-icon.purple { background-color: #2e1065; color: #c4b5fd; }
+    body.dark-theme .nav-icon.blue   { background-color: #082f49; color: #7dd3fc; }
+    body.dark-theme .nav-icon.amber  { background-color: #451a03; color: #fcd34d; }
+    body.dark-theme .nav-icon.rose   { background-color: #4c0519; color: #fda4af; }
+    body.dark-theme .nav-icon.green  { background-color: #022c22; color: #6ee7b7; }
+
+    .nav-text strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .nav-text span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .engine-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+      box-shadow: 0 0 8px rgba(5, 150, 105, 0.6);
+    }
+
+    .engine-info strong {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+    }
+
+    .engine-info small {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      gap: 8px;
+    }
+
+    .footer-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+
+    .footer-btn:hover {
+      background-color: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .footer-btn.text-danger:hover {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Main Chat */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      height: 64px;
+      padding: 0 24px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title-box h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background-color: var(--bg-tertiary);
+      transition: all var(--transition-fast);
+      font-size: 15px;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .icon-btn-small {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+      font-size: 13px;
+    }
+
+    .icon-btn-small:hover {
+      color: var(--text-primary);
+      background-color: var(--border-light);
+    }
+
+    .mobile-menu-btn, .mobile-close-btn {
+      display: none;
+    }
+
+    /* Messages List */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 14px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeIn 0.25s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .message-row.assistant .msg-avatar {
+      background: linear-gradient(135deg, var(--primary-600), var(--accent-purple));
+      color: #fff;
+    }
+
+    .message-row.user .msg-avatar {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+    }
+
+    .msg-content-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 80%;
+    }
+
+    .msg-bubble {
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      position: relative;
+      word-break: break-word;
+    }
+
+    .message-row.assistant .msg-bubble {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      border-top-left-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .message-row.user .msg-bubble {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      color: var(--text-inverted);
+      border-top-right-radius: 4px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .msg-time {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      align-self: flex-start;
+      padding: 0 4px;
+    }
+
+    .message-row.user .msg-time {
+      align-self: flex-end;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      align-self: flex-start;
+    }
+
+    .msg-action-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-light);
+      transition: all var(--transition-fast);
+    }
+
+    .msg-action-btn:hover {
+      background-color: var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .msg-bubble h1, .msg-bubble h2, .msg-bubble h3, .msg-bubble h4 {
+      font-family: 'Outfit', sans-serif;
+      margin: 10px 0 6px 0;
+      color: var(--text-primary);
+    }
+
+    .message-row.user .msg-bubble h1,
+    .message-row.user .msg-bubble h2,
+    .message-row.user .msg-bubble h3 {
+      color: #fff;
+    }
+
+    .msg-bubble p {
+      margin-bottom: 8px;
+    }
+
+    .msg-bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-bubble ul, .msg-bubble ol {
+      margin: 6px 0 10px 20px;
+    }
+
+    .msg-bubble li {
+      margin-bottom: 4px;
+    }
+
+    .msg-bubble blockquote {
+      border-left: 3px solid var(--primary-500);
+      padding: 6px 12px;
+      background-color: var(--bg-tertiary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 8px 0;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .msg-bubble .table-container {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-secondary);
+    }
+
+    .msg-bubble table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .msg-bubble th {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .msg-bubble td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .msg-bubble tr:last-child td {
+      border-bottom: none;
+    }
+
+    .msg-bubble tr:hover td {
+      background-color: var(--bg-tertiary);
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 16px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      border-top-left-radius: 4px;
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--primary-500);
+      animation: typingBounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1.0); }
+    }
+
+    .suggestions-bar {
+      padding: 8px 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      scrollbar-width: none;
+    }
+
+    .suggestions-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      padding: 7px 14px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill:hover {
+      background-color: var(--primary-50);
+      border-color: var(--primary-500);
+      color: var(--primary-700);
+      transform: translateY(-2px);
+    }
+
+    .chat-input-area {
+      padding: 12px 24px 20px 24px;
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .input-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background-color: var(--bg-tertiary);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+      background-color: var(--bg-secondary);
+    }
+
+    .chat-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      resize: none;
+      max-height: 120px;
+      padding: 6px 4px;
+    }
+
+    .voice-btn, .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+    }
+
+    .voice-btn {
+      color: var(--text-secondary);
+      background: transparent;
+    }
+
+    .voice-btn:hover {
+      background-color: var(--border-light);
+      color: var(--primary-600);
+    }
+
+    .voice-btn.recording {
+      background-color: #fee2e2;
+      color: #dc2626;
+      animation: pulse 1s infinite;
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .input-helper-text {
+      max-width: 860px;
+      margin: 6px auto 0 auto;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-normal), visibility var(--transition-normal);
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: var(--bg-tertiary);
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      color: #fff;
+      border: 1px solid transparent;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 90;
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .sidebar-overlay.open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .mobile-menu-btn, .mobile-close-btn {
+        display: flex;
+      }
+
+      .chat-messages {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="light-theme">
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div class="brand-text">
+            <h2>AI STUDY PLANNER</h2>
+            <span class="brand-tagline">Personal Study Assistant</span>
+          </div>
+        </div>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Student Card -->
+      <div class="student-card" id="studentProfileCard">
+        <div class="student-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+        <div class="student-info">
+          <span class="student-label">Student</span>
+          <h4 id="studentDisplayName">Click to set name</h4>
+        </div>
+        <button class="icon-btn-small" id="editNameBtn"><i class="fa-solid fa-pen"></i></button>
+      </div>
+
+      <!-- Tools -->
+      <div class="sidebar-section">
+        <span class="section-title">QUICK STUDY TOOLS</span>
+        <nav class="quick-nav">
+          <button class="nav-item" data-action="timetable">
+            <span class="nav-icon purple"><i class="fa-solid fa-calendar-days"></i></span>
+            <div class="nav-text"><strong>Daily Timetable</strong><span>Custom hourly study plan</span></div>
+          </button>
+          <button class="nav-item" data-action="exam">
+            <span class="nav-icon blue"><i class="fa-solid fa-bullseye"></i></span>
+            <div class="nav-text"><strong>Exam Preparation</strong><span>Targeted revision roadmap</span></div>
+          </button>
+          <button class="nav-item" data-action="tips">
+            <span class="nav-icon amber"><i class="fa-solid fa-lightbulb"></i></span>
+            <div class="nav-text"><strong>Study Tips</strong><span>Pomodoro & Active Recall</span></div>
+          </button>
+          <button class="nav-item" data-action="motivate">
+            <span class="nav-icon rose"><i class="fa-solid fa-fire-flame-curved"></i></span>
+            <div class="nav-text"><strong>Motivation Boost</strong><span>Inspiration & focus</span></div>
+          </button>
+          <button class="nav-item" data-action="qa">
+            <span class="nav-icon green"><i class="fa-solid fa-circle-question"></i></span>
+            <div class="nav-text"><strong>Study Q&A</strong><span>Ask how to beat distraction</span></div>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Status -->
+      <div class="sidebar-section">
+        <span class="section-title">AI ENGINE STATUS</span>
+        <div class="engine-badge">
+          <span class="status-indicator"></span>
+          <div class="engine-info">
+            <strong>Built-in Smart Study AI</strong>
+            <small>Active &bull; Standalone 1-Click Ready</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="openSettingsBtn"><i class="fa-solid fa-sliders"></i><span>Settings</span></button>
+        <button class="footer-btn text-danger" id="clearChatBtn"><i class="fa-solid fa-rotate-right"></i><span>New Session</span></button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn"><i class="fa-solid fa-bars"></i></button>
+          <div class="header-title-box">
+            <h1>AI Study Planner</h1>
+            <div class="header-status">
+              <span class="pulse-dot"></span>
+              <span id="activeStudentLabel">Ready to help you excel</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound"><i class="fa-solid fa-volume-high" id="soundIcon"></i></button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+        </div>
+      </header>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="suggestions-bar" id="suggestionsBar"></div>
+
+      <footer class="chat-input-area">
+        <div class="input-wrapper">
+          <textarea id="chatInput" class="chat-input" placeholder="Type your message or ask a study question... (Press Enter to send)" rows="1"></textarea>
+          <button class="voice-btn" id="voiceBtn" title="Voice Input"><i class="fa-solid fa-microphone"></i></button>
+          <button class="send-btn" id="sendBtn" title="Send Message"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div class="input-helper-text"><span>Tip: Ask for a daily schedule with your subjects, hours, and breaks.</span></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Name Modal -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-graduate"></i> What's your name?</h3>
+        <button class="icon-btn-small" id="closeNameModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Enter your name so the AI can personalize your study timetables:</p>
+        <input type="text" id="nameModalInput" class="text-input" placeholder="e.g. Alex, Priya, David" maxlength="30" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelNameBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveNameBtn">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-side Pure JS Engine -->
+  <script>
+    // Embedded Smart Study Planner Engine
+    const MOTIVATIONAL_QUOTES = [
+      { quote: "Small daily efforts lead to big results over time. Keep going!", author: "Study Wisdom" },
+      { quote: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+      { quote: "Believe you can and you're halfway there. Focus on one topic at a time.", author: "Theodore Roosevelt" },
+      { quote: "It always seems impossible until it's done. Take a deep breath and start the first 10 minutes.", author: "Nelson Mandela" },
+      { quote: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+      { quote: "Your future self will thank you for the focus and hard work you put in today.", author: "AI Study Planner" }
+    ];
+
+    const STUDY_TIPS = [
+      { title: "🍅 The Pomodoro Technique", description: "Study with 100% focus for 25 minutes, then take a strict 5-minute break. After 4 cycles, take a longer 20-30 minute break. This stops brain fatigue and beats procrastination." },
+      { title: "🧠 Active Recall (Self-Testing)", description: "Don't just re-read your notes passively. Close the book, write down what you remember, or quiz yourself with flashcards. Testing your brain builds 3x stronger memory." },
+      { title: "👨‍🏫 The Feynman Technique", description: "Explain the concept out loud in simple words, as if you are teaching a 10-year-old child. If you get stuck or use complicated words, you've found a gap to review!" },
+      { title: "📅 Spaced Repetition", description: "Review new material across increasing time intervals: Day 1, Day 3, Day 7, Day 14, and Day 30. This moves facts from short-term memory to long-term memory." },
+      { title: "📝 The Blurting Method", description: "After reading a chapter, take a blank sheet of paper and write everything you remember in 5 minutes without looking. Check what you missed and review only those parts." },
+      { title: "💧 Hydration and Sleep", description: "Your brain consolidates memories while you sleep! Aim for 7-8 hours of sleep before an exam, and keep a water bottle next to your study desk to avoid sluggishness." }
+    ];
+
+    const STUDY_QA = {
+      procrastination: "### How to Beat Procrastination 🚀\n\n1. **Use the 5-Minute Rule**: Commit to working for just 5 minutes. Starting is the hardest obstacle.\n2. **Break tasks into bite-sized pieces**: Instead of 'Study Math', write 'Solve 3 geometry problems'.\n3. **Hide distractions**: Put your phone in another room or turn on 'Do Not Disturb'.\n4. **Set a timer**: Try a 25-minute Pomodoro session with a clear mini-goal.\n5. **Reward yourself**: Plan a fun break (a snack, a short walk, or music) once the timer rings!",
+      focus: "### Top Tips to Improve Your Concentration 🎯\n\n1. **Clean your desk**: A clutter-free space creates a calm mind.\n2. **One tab / one book only**: Avoid multitasking. Focus on a single subject at a time.\n3. **Use instrumental music or white noise**: Lo-Fi beats or classical music can help block background noises.\n4. **Take regular breaks**: A tired brain loses focus quickly. Take a 5-minute break every 30-45 minutes.\n5. **Stay hydrated**: Drink a glass of water when you feel sleepy or distracted.",
+      memorize: "### How to Memorize Faster and Remember for Longer 🧠\n\n1. **Active Recall**: Test yourself with flashcards rather than highlighting text.\n2. **Create Mnemonics & Acronyms**: Turn complex lists into catchy words or funny stories.\n3. **Teach Someone Else**: If you can explain it simply, you truly know it.\n4. **Spaced Repetition**: Review key formulas or points today, in 3 days, and in 1 week.\n5. **Sleep on it**: Memory consolidation happens during deep sleep!",
+      notes: "### How to Take Great Study Notes 📝\n\n1. **The Cornell Note Method**: Divide your page into Notes (right), Keywords/Questions (left), and Summary (bottom).\n2. **Use Mind Maps**: Connect main concepts with branches, colors, and doodles for visual learning.\n3. **Write in your own words**: Avoid copying textbook sentences word-for-word.\n4. **Highlight key terms only**: If everything is highlighted, nothing is highlighted!",
+      math: "### How to Master Mathematics & Problem Solving 🔢\n\n1. **Practice, don't just read**: Math cannot be learned by looking at solutions; you must solve problems with pen and paper.\n2. **Create a Formula Cheat Sheet**: Keep all essential formulas on one clean page for daily review.\n3. **Understand the 'Why'**: Learn why a formula works before memorizing it.\n4. **Analyze your mistakes**: Keep an 'Error Notebook' to record where you went wrong and redo those questions.",
+      exam_stress: "### How to Deal with Exam Stress & Anxiety 🧘\n\n1. **Box Breathing**: Inhale for 4 seconds, hold for 4, exhale for 4, hold for 4. Repeat 3 times to calm your nerves.\n2. **Focus on Preparation, Not the Outcome**: Take things one chapter at a time.\n3. **Do Past Exam Papers**: Practicing under timed conditions reduces fear of the unknown.\n4. **Get Proper Rest**: Pulling all-nighters reduces brain performance. Prioritize good sleep.\n5. **Be kind to yourself**: You are capable of learning and improving every single day."
+    };
+
+    // Client-side state
+    let studentName = localStorage.getItem("ai_study_planner_student_name") || "";
+    let soundEnabled = localStorage.getItem("ai_study_planner_sound") !== "false";
+    let currentTheme = localStorage.getItem("ai_study_planner_theme") || "light";
+    let guidedFlow = null; // 'timetable' or 'exam'
+    let flowStep = 0;
+    let flowData = {};
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const chatMessages = document.getElementById("chatMessages");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const voiceBtn = document.getElementById("voiceBtn");
+      const suggestionsBar = document.getElementById("suggestionsBar");
+      const studentDisplayName = document.getElementById("studentDisplayName");
+      const activeStudentLabel = document.getElementById("activeStudentLabel");
+      const editNameBtn = document.getElementById("editNameBtn");
+      const nameModal = document.getElementById("nameModal");
+      const nameModalInput = document.getElementById("nameModalInput");
+      const saveNameBtn = document.getElementById("saveNameBtn");
+      const cancelNameBtn = document.getElementById("cancelNameBtn");
+      const closeNameModalBtn = document.getElementById("closeNameModalBtn");
+      const sidebar = document.getElementById("sidebar");
+      const openSidebarBtn = document.getElementById("openSidebarBtn");
+      const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+      const sidebarOverlay = document.getElementById("sidebarOverlay");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const soundIcon = document.getElementById("soundIcon");
+      const clearChatBtn = document.getElementById("clearChatBtn");
+
+      // Init Theme
+      if (currentTheme === "dark") {
+        document.body.classList.add("dark-theme");
+        themeIcon.className = "fa-solid fa-sun";
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        document.body.classList.toggle("dark-theme");
+        const isDark = document.body.classList.contains("dark-theme");
+        themeIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+        localStorage.setItem("ai_study_planner_theme", isDark ? "dark" : "light");
+      });
+
+      // Sound
+      function playChime(type) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          if (type === "send") {
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+          } else {
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            osc.frequency.setValueAtTime(800, ctx.currentTime + 0.08);
+          }
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.15);
+        } catch(e) {}
+      }
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.className = soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+        localStorage.setItem("ai_study_planner_sound", soundEnabled);
+        if (soundEnabled) playChime("send");
+      });
+
+      // Student Profile
+      function updateStudentUI() {
+        if (studentName) {
+          studentDisplayName.textContent = studentName;
+          activeStudentLabel.textContent = `Studying with ${studentName} 🌟`;
+        } else {
+          studentDisplayName.textContent = "Click to set name";
+          activeStudentLabel.textContent = "Ready to help you excel";
+        }
+      }
+      updateStudentUI();
+
+      editNameBtn.addEventListener("click", () => {
+        nameModalInput.value = studentName;
+        nameModal.classList.add("open");
+        nameModalInput.focus();
+      });
+
+      studentDisplayName.parentElement.addEventListener("click", () => {
+        nameModalInput.value = studentName;
+        nameModal.classList.add("open");
+        nameModalInput.focus();
+      });
+
+      function closeNameModal() { nameModal.classList.remove("open"); }
+      cancelNameBtn.addEventListener("click", closeNameModal);
+      closeNameModalBtn.addEventListener("click", closeNameModal);
+
+      saveNameBtn.addEventListener("click", () => {
+        const val = nameModalInput.value.trim();
+        if (val) {
+          studentName = val;
+          localStorage.setItem("ai_study_planner_student_name", studentName);
+          updateStudentUI();
+          closeNameModal();
+          appendMsg("assistant", `Great! Your name is saved as **${studentName}**. All study timetables will now be personalized for you! 😊`);
+        } else {
+          closeNameModal();
+        }
+      });
+
+      // Mobile Sidebar
+      openSidebarBtn.addEventListener("click", () => {
+        sidebar.classList.add("open");
+        sidebarOverlay.classList.add("open");
+      });
+      function closeNav() {
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("open");
+      }
+      closeSidebarBtn.addEventListener("click", closeNav);
+      sidebarOverlay.addEventListener("click", closeNav);
+
+      // Welcome Message
+      function renderWelcome() {
+        chatMessages.innerHTML = "";
+        guidedFlow = null;
+        flowStep = 0;
+        flowData = {};
+
+        const welcome = 
+          "Hello! Welcome to AI Study Planner. Your personal study assistant. 👋\n\n" +
+          "I am here to help you:\n" +
+          "- 🗓️ **Create personalized daily study timetables** with smart breaks\n" +
+          "- 🎯 **Plan custom exam preparation schedules** with phase-by-phase roadmaps\n" +
+          "- 💡 **Learn proven study techniques** like Pomodoro & Active Recall\n" +
+          "- ✨ **Stay motivated & focused** whenever study stress kicks in\n" +
+          "- ❓ **Answer your study questions** anytime\n\n" +
+          (studentName ? `Glad to see you, **${studentName}**! What would you like to plan today?` : "To get started, **what is your name?**");
+
+        appendMsg("assistant", welcome);
+        renderPills(studentName 
+          ? ["Create daily timetable", "Create exam schedule", "Give me a study tip", "Motivate me!"]
+          : ["Hello!", "My name is Alex", "Create daily timetable", "Give me a study tip"]);
+      }
+      renderWelcome();
+
+      clearChatBtn.addEventListener("click", () => {
+        if (confirm("Reset conversation and start fresh?")) {
+          renderWelcome();
+          closeNav();
+        }
+      });
+
+      // Quick Nav Buttons
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const act = item.getAttribute("data-action");
+          closeNav();
+          if (act === "timetable") handleUserSend("Create a daily study timetable");
+          else if (act === "exam") handleUserSend("Help me prepare for my exams");
+          else if (act === "tips") handleUserSend("Give me a study tip");
+          else if (act === "motivate") handleUserSend("Motivate me to study!");
+          else if (act === "qa") handleUserSend("How can I avoid procrastination and stay focused?");
+        });
+      });
+
+      // Suggestions Bar
+      function renderPills(list) {
+        suggestionsBar.innerHTML = "";
+        (list || []).forEach(txt => {
+          const btn = document.createElement("button");
+          btn.className = "pill";
+          btn.textContent = txt;
+          btn.addEventListener("click", () => handleUserSend(txt));
+          suggestionsBar.appendChild(btn);
+        });
+      }
+
+      // Input resize & keypress
+      chatInput.addEventListener("input", () => {
+        chatInput.style.height = "auto";
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+      });
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleUserSend();
+        }
+      });
+
+      sendBtn.addEventListener("click", () => handleUserSend());
+
+      // Voice recognition
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        const reco = new SR();
+        reco.continuous = false;
+        reco.lang = "en-US";
+        reco.onstart = () => { voiceBtn.classList.add("recording"); };
+        reco.onresult = (ev) => {
+          chatInput.value = ev.results[0][0].transcript;
+          chatInput.focus();
+        };
+        reco.onerror = reco.onend = () => { voiceBtn.classList.remove("recording"); };
+        voiceBtn.addEventListener("click", () => {
+          if (voiceBtn.classList.contains("recording")) reco.stop();
+          else reco.start();
+        });
+      } else {
+        voiceBtn.style.display = "none";
+      }
+
+      // Message Appender
+      function appendMsg(role, text) {
+        const row = document.createElement("div");
+        row.className = `message-row ${role}`;
+        
+        const avatar = document.createElement("div");
+        avatar.className = "msg-avatar";
+        avatar.innerHTML = role === "assistant" ? '<i class="fa-solid fa-graduation-cap"></i>' : '<i class="fa-solid fa-user"></i>';
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "msg-content-wrapper";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (role === "assistant" && window.marked) {
+          bubble.innerHTML = marked.parse(text);
+          bubble.querySelectorAll("table").forEach(tbl => {
+            const wrap = document.createElement("div");
+            wrap.className = "table-container";
+            tbl.parentNode.insertBefore(wrap, tbl);
+            wrap.appendChild(tbl);
+          });
+        } else {
+          bubble.textContent = text;
+        }
+
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        wrapper.appendChild(bubble);
+        wrapper.appendChild(time);
+
+        if (role === "assistant") {
+          const actBox = document.createElement("div");
+          actBox.className = "msg-actions";
+          
+          const cpBtn = document.createElement("button");
+          cpBtn.className = "msg-action-btn";
+          cpBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+          cpBtn.onclick = () => {
+            navigator.clipboard.writeText(text);
+            cpBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            setTimeout(() => { cpBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+          };
+          actBox.appendChild(cpBtn);
+
+          if (text.includes("|") || text.includes("Timetable") || text.includes("Master Plan")) {
+            const dlBtn = document.createElement("button");
+            dlBtn.className = "msg-action-btn";
+            dlBtn.innerHTML = '<i class="fa-solid fa-download"></i> Save Schedule';
+            dlBtn.onclick = () => {
+              const blob = new Blob([text.replace(/[*_#`]/g, "")], { type: "text/plain" });
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = `study_schedule_${new Date().toISOString().slice(0,10)}.txt`;
+              a.click();
+            };
+            actBox.appendChild(dlBtn);
+          }
+          wrapper.appendChild(actBox);
+        }
+
+        row.appendChild(avatar);
+        row.appendChild(wrapper);
+        chatMessages.appendChild(row);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Local Logic Processor
+      function processLocally(text) {
+        const t = text.trim();
+        const tLow = t.toLowerCase();
+
+        // 1. Detect Name
+        const nameMatch = t.match(/(?:my name is|i am|i'm|call me|myself)\s+([A-Za-z]+)/i);
+        if (nameMatch && !studentName) {
+          studentName = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1).toLowerCase();
+          localStorage.setItem("ai_study_planner_student_name", studentName);
+          updateStudentUI();
+        }
+
+        // 2. Guided Flow - Timetable
+        if (guidedFlow === "timetable") {
+          if (flowStep === 1) {
+            flowData.subjects = t.split(/[,;\n]+/).map(s => s.trim()).filter(s => s.length > 1);
+            if (flowData.subjects.length === 0) flowData.subjects = ["Math", "Physics", "English"];
+            flowStep = 2;
+            return {
+              reply: `Great! We will cover: **${flowData.subjects.join(", ")}**.\n\n⏰ **How many hours** can you dedicate to studying today? (For example: *3 hours*, *4.5 hours*, or *6 hours*)`,
+              pills: ["2 hours", "3 hours", "4 hours", "5 hours"]
+            };
+          } else if (flowStep === 2) {
+            const hMatch = t.match(/(\d+(?:\.\d+)?)/);
+            flowData.hours = hMatch ? parseFloat(hMatch[1]) : 3.0;
+            flowStep = 3;
+            return {
+              reply: `Got it, **${flowData.hours} hours** of study time planned!\n\n🌅 **What time would you like to begin?** (For example: *9:00 AM*, *2:00 PM*, or *5:00 PM*)`,
+              pills: ["9:00 AM", "2:00 PM", "4:00 PM", "6:00 PM"]
+            };
+          } else if (flowStep === 3) {
+            const start = t || "09:00 AM";
+            const res = generateTimetableMarkdown(studentName || "Friend", flowData.subjects, flowData.hours, start);
+            guidedFlow = null; flowStep = 0; flowData = {};
+            return { reply: res, pills: ["Give me a study tip", "Motivate me!", "Create exam plan"] };
+          }
+        }
+
+        // 3. Guided Flow - Exam
+        if (guidedFlow === "exam") {
+          if (flowStep === 1) {
+            flowData.subjects = t.split(/[,;\n]+/).map(s => s.trim()).filter(s => s.length > 1);
+            if (flowData.subjects.length === 0) flowData.subjects = ["Mathematics", "Physics", "Chemistry"];
+            flowStep = 2;
+            return {
+              reply: `Excellent. Planning for: **${flowData.subjects.join(", ")}**.\n\n📅 **When do your exams start**, or how many days/weeks do you have left? (e.g. *14 days*, *3 weeks*)`,
+              pills: ["In 7 days", "In 14 days", "In 3 weeks", "In 1 month"]
+            };
+          } else if (flowStep === 2) {
+            flowData.examDate = t;
+            flowStep = 3;
+            return {
+              reply: `Noted: Exams in **${t}**.\n\n⏳ **How many hours per day** can you study? (e.g. *3 hours*, *5 hours*)`,
+              pills: ["3 hours daily", "4 hours daily", "5 hours daily"]
+            };
+          } else if (flowStep === 3) {
+            const hMatch = t.match(/(\d+(?:\.\d+)?)/);
+            const hours = hMatch ? parseFloat(hMatch[1]) : 4.0;
+            const res = generateExamMarkdown(studentName || "Friend", flowData.subjects, flowData.examDate, hours);
+            guidedFlow = null; flowStep = 0; flowData = {};
+            return { reply: res, pills: ["Create daily timetable", "Give me exam tips", "Motivate me!"] };
+          }
+        }
+
+        // 4. Emotional / Stress questions
+        if (/(stress|anxiety|nervous|scared|fear|panic|overwhelm)/i.test(tLow)) {
+          return { reply: STUDY_QA.exam_stress, pills: ["Motivate me!", "Create exam plan", "Study tips"] };
+        }
+
+        // 5. Motivation
+        if (/(motivat|inspire|tired|lazy|depressed|give up|hard|struggling)/i.test(tLow)) {
+          const item = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+          return {
+            reply: `### ✨ A Motivational Boost For You${studentName ? `, **${studentName}**` : ""}! ✨\n\n> *"${item.quote}"*\n> &mdash; **${item.author}**\n\nRemember: Every expert was once a beginner who refused to quit. Put your phone away, drink some fresh water, and commit to just 15 focused minutes right now. You have everything it takes to succeed! 💪🌟`,
+            pills: ["Create daily timetable", "Study tips", "How to beat procrastination?"]
+          };
+        }
+
+        // 6. Greetings
+        if (/^(hello|hi|hey|good morning|good afternoon|good evening|howdy)/i.test(tLow)) {
+          if (studentName) {
+            return {
+              reply: `Hello **${studentName}**! 👋 Good to see you!\n\nI am ready to help you organize your studies today:\n- 🗓️ **Create a Daily Timetable**\n- 🎯 **Plan an Exam Preparation Schedule**\n- 💡 **Get Study Tips & Techniques**\n- ✨ **Get Motivation & Focus Advice**`,
+              pills: ["Create daily timetable", "Create exam schedule", "Study tips", "Motivate me!"]
+            };
+          } else {
+            return {
+              reply: "Hello! Welcome to AI Study Planner. Your personal study assistant. 😊\n\nMay I know your **name** so I can personalize your study plans?",
+              pills: ["My name is...", "Create daily timetable", "Give me a study tip"]
+            };
+          }
+        }
+
+        // 7. Standalone Name intro
+        if (nameMatch && t.split(/\s+/).length <= 4) {
+          return {
+            reply: `Nice to meet you, **${studentName}**! 🌟\n\nHow would you like to begin?\n1. 🗓️ **Create a Daily Study Timetable**\n2. 🎯 **Generate an Exam Preparation Schedule**\n3. 💡 **Explore Proven Study Techniques**\n4. ❓ **Ask any study question**`,
+            pills: ["Create daily timetable", "Create exam schedule", "Study tips", "Motivate me!"]
+          };
+        }
+
+        // 8. Timetable Intent
+        if (/(daily timetable|create timetable|make timetable|study timetable|study routine|schedule today|daily plan)/i.test(tLow)) {
+          guidedFlow = "timetable"; flowStep = 1; flowData = {};
+          return {
+            reply: `Awesome${studentName ? `, **${studentName}**` : ""}! Let's craft your custom daily study timetable! 🗓️\n\n📚 **Which subjects** do you need to study today? (For example: *Math, Physics, English*)`,
+            pills: ["Math, Science, English", "Biology, Chemistry, Physics", "History, Literature, Economics"]
+          };
+        }
+
+        // 9. Exam Schedule Intent
+        if (/(exam schedule|exam preparation|exam plan|prepare for exam|prepare for my exam|revision schedule|upcoming exam|plan for exam)/i.test(tLow)) {
+          guidedFlow = "exam"; flowStep = 1; flowData = {};
+          return {
+            reply: `Let's get you ready to conquer your exams${studentName ? `, **${studentName}**` : ""}! 🎯\n\n📚 **Which subjects or courses** will you be taking exams in? (For example: *Mathematics, Chemistry, History*)`,
+            pills: ["Math, Physics, Chemistry", "Biology, English, History", "Accountancy, Business, Economics"]
+          };
+        }
+
+        // 10. Study Tips
+        if (/(tip|technique|method|pomodoro|feynman|spaced repetition|how to study)/i.test(tLow)) {
+          let tip = STUDY_TIPS[Math.floor(Math.random() * STUDY_TIPS.length)];
+          if (/pomodoro/i.test(tLow)) tip = STUDY_TIPS[0];
+          else if (/feynman/i.test(tLow)) tip = STUDY_TIPS[2];
+          else if (/active recall/i.test(tLow)) tip = STUDY_TIPS[1];
+          return {
+            reply: `### 💡 Recommended Study Technique\n\n**${tip.title}**\n\n${tip.description}\n\nWould you like to build this technique into your daily timetable?`,
+            pills: ["Create daily timetable", "Another study tip", "Motivate me!"]
+          };
+        }
+
+        // 11. Study Q&A
+        if (/procrastinat|delay|lazy/i.test(tLow)) return { reply: STUDY_QA.procrastination, pills: ["Give me a study tip", "Create daily timetable", "Motivate me!"] };
+        if (/focus|concentrat|distract/i.test(tLow)) return { reply: STUDY_QA.focus, pills: ["The Pomodoro Technique", "Create daily timetable"] };
+        if (/memoriz|remember|forget/i.test(tLow)) return { reply: STUDY_QA.memorize, pills: ["Active Recall tips", "Spaced Repetition"] };
+        if (/note|notes/i.test(tLow)) return { reply: STUDY_QA.notes, pills: ["Study tips", "Create daily timetable"] };
+        if (/math|physics|formula/i.test(tLow)) return { reply: STUDY_QA.math, pills: ["Create daily timetable", "Exam preparation plan"] };
+
+        // Fallback
+        return {
+          reply: `I hear you${studentName ? `, **${studentName}**` : ""}! 😊\n\nAs your personal AI Study Assistant, I can help you:\n- 🗓️ **Create a personalized daily study timetable**\n- 🎯 **Plan your upcoming exam preparation schedule**\n- 💡 **Share proven study techniques & memory tips**\n- ✨ **Give you a motivational boost whenever you need it**\n\nWhat would you like to work on right now?`,
+          pills: ["Create daily timetable", "Create exam schedule", "Give me a study tip", "Motivate me!"]
+        };
+      }
+
+      function generateTimetableMarkdown(name, subjects, totalHours, startTimeStr) {
+        let rows = [];
+        let numBlocks = Math.max(1, Math.min(8, Math.floor((totalHours * 60) / 50)));
+        let curH = 9, curM = 0;
+        let tMatch = startTimeStr.match(/(\d+)(?::(\d+))?\s*(am|pm)?/i);
+        if (tMatch) {
+          curH = parseInt(tMatch[1]);
+          curM = tMatch[2] ? parseInt(tMatch[2]) : 0;
+          if (tMatch[3] && tMatch[3].toLowerCase() === "pm" && curH < 12) curH += 12;
+        }
+
+        function fmtTime(h, m) {
+          let ampm = h >= 12 ? "PM" : "AM";
+          let disH = h % 12 || 12;
+          return `${disH.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')} ${ampm}`;
+        }
+
+        for (let i = 0; i < numBlocks; i++) {
+          let sub = subjects[i % subjects.length];
+          let startSlot = fmtTime(curH, curM);
+          curM += 45;
+          if (curM >= 60) { curH += Math.floor(curM / 60); curM %= 60; }
+          let endSlot = fmtTime(curH, curM);
+
+          rows.push(`| ${startSlot} - ${endSlot} | 📚 Study Block ${i+1} | **${sub}** (Core Concepts, Practice Problems) |`);
+
+          if (i < numBlocks - 1) {
+            let breakStart = endSlot;
+            curM += 10;
+            if (curM >= 60) { curH += Math.floor(curM / 60); curM %= 60; }
+            let breakEnd = fmtTime(curH, curM);
+            rows.push(`| ${breakStart} - ${breakEnd} | ☕ Break | Rest your eyes, drink water & stretch |`);
+          } else {
+            let revStart = endSlot;
+            curM += 15;
+            if (curM >= 60) { curH += Math.floor(curM / 60); curM %= 60; }
+            let revEnd = fmtTime(curH, curM);
+            rows.push(`| ${revStart} - ${revEnd} | 🌟 Daily Review | Quick 15-min recap of formulas & flashcards |`);
+          }
+        }
+
+        return `### 🗓️ Personalized Daily Study Timetable for **${name}**\n\n` +
+               `> **Total Study Time:** ${totalHours} Hours &bull; **Subjects:** ${subjects.join(", ")}\n\n` +
+               `| Time Slot | Type | Activity & Focus |\n| :--- | :--- | :--- |\n${rows.join("\n")}\n\n` +
+               `---\n#### 💡 Smart Tips for Today:\n` +
+               `1. **Tackle the hardest subject first** in Study Block 1.\n` +
+               `2. **Strict breaks**: Do not check social media during breaks; rest your brain.\n` +
+               `3. Celebrate each completed block! 🌟`;
+      }
+
+      function generateExamMarkdown(name, subjects, examDate, dailyHours) {
+        let daysLeft = 14;
+        let dMatch = examDate.match(/(\d+)\s*(?:day|days)/i);
+        if (dMatch) daysLeft = Math.max(2, parseInt(dMatch[1]));
+        else if (/week/i.test(examDate)) {
+          let wMatch = examDate.match(/(\d+)\s*(?:week|weeks)/i);
+          daysLeft = wMatch ? parseInt(wMatch[1]) * 7 : 14;
+        }
+
+        let p1 = Math.max(1, Math.floor(daysLeft * 0.45));
+        let p2 = Math.max(1, Math.floor(daysLeft * 0.30));
+        let p3 = Math.max(1, Math.floor(daysLeft * 0.15));
+        let p4 = Math.max(1, daysLeft - (p1 + p2 + p3));
+        let perSub = (dailyHours / subjects.length).toFixed(1);
+
+        return `### 🎯 Personalized Exam Preparation Master Plan for **${name}**\n\n` +
+               `> **Time Remaining:** ~${daysLeft} Days &bull; **Daily Commitment:** ${dailyHours} Hours/Day &bull; **Subjects:** ${subjects.join(", ")}\n\n` +
+               `| Phase | Duration | Focus Area | Action Items |\n| :--- | :--- | :--- | :--- |\n` +
+               `| **Phase 1: Foundation & Mastery** | Next ${p1} Days | Syllabus & Concepts | Understand high-weightage chapters & create formula cheat sheets. |\n` +
+               `| **Phase 2: Active Recall & Drills** | Next ${p2} Days | Problem Solving | Close books & test yourself with flashcards and textbook problems. |\n` +
+               `| **Phase 3: Mock Exams & Papers** | Next ${p3} Days | Exam Simulation | Solve 2-3 previous years' papers under real timed conditions. |\n` +
+               `| **Phase 4: High-Yield Final Review** | Final ${p4} Days | Confidence & Rest | Review your formula sheets and error logs. Get 8 hours of sleep! |\n\n` +
+               `---\n#### 📅 Daily Subject Allotment (${dailyHours} hrs/day):\n` +
+               subjects.map(s => `- **${s}**: ${perSub} Hours daily`).join("\n") +
+               `\n\nStay consistent, ${name}! You have what it takes to excel! 🌟`;
+      }
+
+      // Main Sender
+      function handleUserSend(textOverride) {
+        const text = (textOverride || chatInput.value).trim();
+        if (!text) return;
+        if (!textOverride) { chatInput.value = ""; chatInput.style.height = "auto"; }
+
+        playChime("send");
+        appendMsg("user", text);
+
+        // Show typing indicator
+        const row = document.createElement("div");
+        row.className = "message-row assistant typing-row";
+        row.innerHTML = `<div class="msg-avatar"><i class="fa-solid fa-graduation-cap"></i></div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+        chatMessages.appendChild(row);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        setTimeout(() => {
+          row.remove();
+          playChime("receive");
+          const out = processLocally(text);
+          appendMsg("assistant", out.reply);
+          if (out.pills) renderPills(out.pills);
+        }, 350);
+      }
+    });
+  </script>
+</body>
+</html>
